@@ -122,6 +122,11 @@ config_schema:
     default: true
     label: "Send call summary"
     description: "Message a short WhatsApp summary after each call."
+  owner_speaks_first:
+    type: bool
+    default: false
+    label: "Let me talk first"
+    description: "On every call, in either direction, the assistant stays silent after connecting until you say something, then greets you and gets to the point."
   voice_tools:
     type: str
     default: "memory, session_search, skills_list, skill_view, web_search, web_extract, read_file, search_files, todo_list, hindsight_recall, hindsight_retain, hindsight_reflect"
