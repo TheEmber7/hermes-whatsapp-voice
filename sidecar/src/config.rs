@@ -47,6 +47,8 @@ pub struct Config {
     pub recordings: Option<PathBuf>,
     pub answer_inbound: bool,
     pub send_summary: bool,
+    /// Stay silent once a call connects (either direction) until the owner speaks first.
+    pub owner_speaks_first: bool,
     /// Where the plugin's core-session service listens; empty means the separate-agent mode
     /// (persona briefing + ask_hermes) instead of acting as the owner's DM session.
     pub context_url: String,
@@ -161,6 +163,7 @@ impl Config {
                 .transpose()?,
             answer_inbound: var("HWV_ANSWER_INBOUND", "true") == "true",
             send_summary: var("HWV_SEND_SUMMARY", "true") == "true",
+            owner_speaks_first: var("HWV_OWNER_SPEAKS_FIRST", "false") == "true",
             context_url: var("HWV_CONTEXT_URL", "").trim_end_matches('/').to_string(),
             vocabulary: list(&var("HWV_VOCABULARY", "")),
         })
