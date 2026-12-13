@@ -408,6 +408,7 @@ fn test_config(gemini_url: &str, hermes_url: &str) -> Config {
         recordings: None,
         answer_inbound: true,
         send_summary: true,
+        owner_speaks_first: false,
         context_url: String::new(),
         vocabulary: vec![],
     }
@@ -471,6 +472,45 @@ impl Sim {
 }
 
 // ---- scenarios -------------------------------------------------------------------------------
+
+#[tokio::test]
+async fn waits_for_the_owner_to_speak_first() {
+    let mut sim = Sim::new(false, |c| c.owner_speaks_first = true).await;
+    let (id, phone, task) = sim.call();
+    let mut m = sim.model.accept().await;
+    let first = m
+        .wait_for("the first prompt", |v| {
+            v["clientContent"].is_object() || v["realtimeInput"]["text"].is_string()
+        })
+        .await;
+    assert_eq!(
+        first["clientContent"]["turnComplete"], false,
+        "context only: nothing prompts the model to speak"
+    );
+    assert!(
+        first["clientContent"]["turns"][0]["parts"][0]["text"]
+            .as_str()
+            .unwrap()
+            .contains("Stay completely silent until they speak first")
+    );
+
+    phone.speak(400).await;
+    m.wait_for("the owner's audio", |v| {
+        v["realtimeInput"]["audio"]["mimeType"] == "audio/pcm;rate=16000"
+    })
+    .await;
+    m.heard("Hello?");
+    m.say("Hey! What's up?");
+    assert!(phone.hears_speech(WAIT).await, "the owner hears the reply");
+
+    phone.hang_up();
+    let r = sim.finished(&id, task).await;
+    assert_eq!(r.status, Status::Completed);
+    assert_eq!(
+        r.transcript_text(),
+        "owner: Hello?\nassistant: Hey! What's up?"
+    );
+}
 
 #[tokio::test]
 async fn answers_greets_and_replies_to_the_owner() {
