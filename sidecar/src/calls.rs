@@ -68,6 +68,25 @@ impl CallInfo {
             context,
         }
     }
+
+    /// The first prompt when the owner speaks first: added as context, so the model stays silent
+    /// until the owner's own words start its first turn.
+    fn wait_for_owner(&self) -> String {
+        let on_cue = "Stay completely silent until they speak first, even if that takes a while. When they \
+                      do, reply to what they said";
+        if self.direction == "outbound" {
+            format!(
+                "(The owner just answered the call you placed. {on_cue}: say hi the way you usually talk \
+                 with them, then get to the point: {})",
+                self.reason
+            )
+        } else {
+            format!(
+                "(The owner is calling you and is now connected. {on_cue}, briefly, the way you usually \
+                 talk with them.)"
+            )
+        }
+    }
 }
 
 /// The phone side of a call: the WhatsApp call, or a fake phone in tests.
@@ -859,7 +878,12 @@ impl Bridge {
             "call {id}: voice model ready {:.2}s after answer",
             connecting.elapsed().as_secs_f32()
         );
-        live.send_text(&info.opening);
+        if self.cfg.owner_speaks_first {
+            // Context only, no reply: the model's first turn is its answer to the owner's first words.
+            live.add_context(&info.wait_for_owner());
+        } else {
+            live.send_text(&info.opening);
+        }
 
         // Core session: the call is written back to the owner's DM session as it happens, in order,
         // and text messages that arrive meanwhile come back as context for the model.
