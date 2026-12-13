@@ -35,6 +35,7 @@ Restart the sidecar after a change: the dashboard's **Restart sidecar** button, 
 | `record_calls` | `false` | Save your side of each call as `recordings/<call id>.wav` in the plugin's data folder (this machine only) |
 | `answer_inbound` | `true` | Answer calls from `owner_number` |
 | `send_summary` | `true` | Message a summary after each call |
+| `owner_speaks_first` | `false` | Stay silent after a call connects (inbound or outbound) until you speak, then greet you and get to the point. A call where you never speak ends after `silence_hangup_seconds` |
 | `listen` | `127.0.0.1:8796` | Sidecar API address (loopback) |
 | `context_listen` | `127.0.0.1:8797` | `core_session` service address (loopback) |
 | `voice_api_url` | Gemini Live endpoint | Advanced: the Live API WebSocket URL, for a proxy. The Gemini key is sent there |
